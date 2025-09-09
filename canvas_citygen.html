@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>City Generator (Canvas)</title>
+<style>
+  body { margin: 0; background: #222; color: white; text-align: center; }
+  canvas { background: #1e1e1e; margin-top: 10px; border: 1px solid #555; }
+  button { margin-top: 10px; }
+</style>
+</head>
+<body>
+<button id="generate">Generate City</button>
+<canvas id="city" width="800" height="600"></canvas>
+<script>
+const canvas = document.getElementById('city');
+const ctx = canvas.getContext('2d');
+
+function randomBetween(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function drawRoad(x1, y1, x2, y2) {
+  ctx.strokeStyle = '#A1AFA9';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  const ux = dx / len;
+  const uy = dy / len;
+  const bx = -uy;
+  const by = ux;
+  const spacing = 25;
+  for (let d = spacing; d < len - spacing; d += spacing) {
+    const cx = x1 + ux * d;
+    const cy = y1 + uy * d;
+    const size = randomBetween(10, 20);
+    ctx.fillStyle = '#0C161F';
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.rect(cx + bx * 12, cy + by * 12, bx * size, by * size);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.rect(cx - bx * 12, cy - by * 12, -bx * size, -by * size);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
+function extendRoad(x, y, angle, length, depth) {
+  if (depth <= 0) return;
+  const x2 = x + Math.cos(angle) * length;
+  const y2 = y + Math.sin(angle) * length;
+  if (x2 < 0 || x2 > canvas.width || y2 < 0 || y2 > canvas.height) return;
+  drawRoad(x, y, x2, y2);
+  if (Math.random() < 0.7) {
+    extendRoad(x2, y2, angle, length, depth - 1);
+  }
+  if (Math.random() < 0.3) {
+    extendRoad(x2, y2, angle + Math.PI / 2, length * 0.7, depth - 1);
+  }
+  if (Math.random() < 0.3) {
+    extendRoad(x2, y2, angle - Math.PI / 2, length * 0.7, depth - 1);
+  }
+}
+
+function generateCity() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#1e1e1e';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  extendRoad(canvas.width / 2, canvas.height / 2, 0, 80, 7);
+  extendRoad(canvas.width / 2, canvas.height / 2, Math.PI / 2, 80, 7);
+}
+
+document.getElementById('generate').addEventListener('click', generateCity);
+generateCity();
+</script>
+</body>
+</html>
